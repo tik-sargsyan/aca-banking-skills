@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Open-source Claude Code skills for banking, grouped by use case and security-reviewed. Field research for the ACA course.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>🏦</text></svg>">
+<title>Banking Skills Pack</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --ink: #15171c;
+    --muted: #5c636e;
+    --line: #e5e8ee;
+    --faint: #eef2df;
+    --accent: #5e7406;
+    --on-accent: #ffffff;
+    --warn: #8a6100;
+    --warn-bg: #f5eed7;
+    --danger: #a13327;
+    --danger-bg: #f7e6e2;
+    --code-bg: #eef0f4;
+    --shadow: 0 1px 2px rgba(11,11,12,.05), 0 8px 24px rgba(11,11,12,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b0b0c; --surface: #15171c; --ink: #f4f6ef; --muted: #9aa0a8;
+      --line: #262a30; --faint: #1b2116; --accent: #d0f539; --on-accent: #0b0b0c;
+      --warn: #e0b34a; --warn-bg: #2b230e;
+      --danger: #e58374; --danger-bg: #331813;
+      --code-bg: #1a1d22;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.5);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b0b0c; --surface: #15171c; --ink: #f4f6ef; --muted: #9aa0a8;
+    --line: #262a30; --faint: #1b2116; --accent: #d0f539; --on-accent: #0b0b0c;
+    --warn: #e0b34a; --warn-bg: #2b230e;
+    --danger: #e58374; --danger-bg: #331813;
+    --code-bg: #1a1d22;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.5);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.55; -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 52px 22px 72px; }
+  a { color: inherit; }
+
+  header { margin-bottom: 40px; }
+  .kicker {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--accent); font-weight: 600; margin: 0 0 12px;
+  }
+  h1 {
+    font-size: clamp(30px, 6vw, 44px); line-height: 1.05; margin: 0 0 14px;
+    font-weight: 750; letter-spacing: -.02em; text-wrap: balance;
+  }
+  .lede { margin: 0; color: var(--muted); font-size: 16px; max-width: 62ch; }
+  .lede b { color: var(--ink); font-weight: 600; }
+
+  h2 {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600;
+    margin: 52px 0 18px; padding-bottom: 9px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  h2 .n { color: var(--accent); }
+  .note { color: var(--muted); font-size: 13.5px; margin: -8px 0 16px; max-width: 68ch; }
+
+  .grid { display: flex; flex-direction: column; gap: 10px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px 18px; box-shadow: var(--shadow);
+  }
+  .card .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .id { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 14.5px; font-weight: 650; color: var(--ink); }
+  .id a { text-decoration: none; border-bottom: 1px solid var(--line); }
+  .id a:hover { border-bottom-color: var(--accent); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .badge {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 100px; font-weight: 600; white-space: nowrap;
+    background: var(--faint); color: var(--accent); border: 1px solid var(--line);
+  }
+  .badge.rev { background: var(--warn-bg); color: var(--warn); }
+  .badge.cau { background: var(--danger-bg); color: var(--danger); }
+  .what { font-weight: 650; font-size: 15px; margin: 0 0 3px; }
+  .when { margin: 0; color: var(--muted); font-size: 14px; }
+  .facts {
+    display: flex; flex-wrap: wrap; gap: 3px 16px; margin: 8px 0 0;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .facts b { color: var(--ink); font-weight: 650; }
+  .sec { margin: 10px 0 0; padding: 8px 0 0 12px; border-left: 3px solid var(--line); font-size: 13.5px; color: var(--muted); }
+  .sec.ok { border-left-color: var(--accent); }
+  .sec.rev { border-left-color: var(--warn); }
+  .sec.cau { border-left-color: var(--danger); }
+  .sec b { color: var(--ink); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 14px 0 0; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+
+  pre {
+    background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 16px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; margin: 0;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; color: var(--ink);
+  }
+  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  pre code { background: none; padding: 0; }
+
+  .tbl { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th {
+    text-align: left; font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; font-weight: 600;
+    color: var(--muted); padding: 12px 16px 8px; border-bottom: 1px solid var(--line); white-space: nowrap;
+  }
+  td { padding: 11px 16px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--muted); }
+  td:first-child { white-space: nowrap; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; color: var(--ink); font-weight: 650; }
+  tr:last-child td { border-bottom: none; }
+  td a { color: var(--ink); }
+
+  .callout {
+    background: var(--faint); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px 18px; margin: 16px 0 0; font-size: 14px; color: var(--ink);
+  }
+  .callout b { font-weight: 650; }
+
+  .pipe { display: flex; flex-direction: column; gap: 2px; }
+  .step {
+    display: grid; grid-template-columns: 30px 1fr; gap: 14px; align-items: start;
+    padding: 12px 14px; background: var(--surface); border: 1px solid var(--line);
+  }
+  .step:first-child { border-radius: 10px 10px 0 0; }
+  .step:last-child { border-radius: 0 0 10px 10px; }
+  .step .idx { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-weight: 700; color: var(--accent); font-size: 14px; padding-top: 1px; }
+  .step .body { font-size: 14px; }
+  .step .body b { font-weight: 650; }
+  .step .via { color: var(--muted); font-size: 13px; }
+
+  .foot { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  .foot b { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kicker">Field research // banking industry</p>
+    <h1>The banking skill stack.</h1>
+    <p class="lede">Sixteen open-source Claude Code skills for banking and financial services, grouped by use case and <b>security-reviewed</b>. Every repo was fetched and verified live on 2026-08-20. Every entry carries a trust verdict, because the skill ecosystem is actively attacked and install counts are not a safety signal.</p>
+  </header>
+
+  <h2><span class="n">01</span> The short version</h2>
+  <div class="callout">
+    <b>Anchor on Anthropic's official repos.</b> <code>anthropics/financial-services</code> covers KYC screening, reconciliation, DCF, LBO, and comps. <code>anthropics/knowledge-work-plugins</code> covers close, SOX, and compliance tracking. <code>anthropics/skills</code> supplies the pdf / xlsx / docx / pptx document backbone. Best community pick for compliance: <code>JoelLewis/finance_skills</code> (17 compliance skills, markdown-only, MIT). Everything else gets the vetting checklist in section 09 before install.
+  </div>
+  <div class="legend">
+    <span><span class="badge">Trusted</span> official Anthropic, or audited markdown-only</span>
+    <span><span class="badge rev">Review first</span> solid OSS, read the scripts and network calls</span>
+    <span><span class="badge cau">Caution</span> license gap, vendor lock, or unaudited breadth</span>
+  </div>
+
+  <h2><span class="n">02</span> Financial analysis &amp; modeling</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="top"><span class="id"><a href="https://github.com/anthropics/financial-services">anthropics/financial-services</a></span><span class="badge">Trusted</span></div>
+      <p class="what">The anchor repo for the whole industry.</p>
+      <p class="when">Seven vertical bundles (financial-analysis, equity-research, investment-banking, private-equity, wealth-management, fund-admin, operations) plus 10 agent plugins. Skills for 3-statement models, DCF, LBO, comps, xlsx audit, and data cleaning.</p>
+      <div class="facts"><span><b>34,429</b> stars</span><span>dcf-model <b>1,973</b> · lbo-model <b>1,568</b> · earnings-analysis <b>2,706</b> installs</span><span>Apache-2.0</span><span>pushed 2026-08-04</span></div>
+      <p class="sec ok">Official Anthropic source, the only third-party tier Anthropic itself names as trusted. Bundled MCP connectors point at paid data vendors (LSEG, S&amp;P, FactSet); they are optional and the skills work without them.</p>
+    </div>
+    <div class="card">
+      <div class="top"><span class="id"><a href="https://github.com/himself65/finance-skills">himself65/finance-skills</a></span><span class="badge rev">Review first</span></div>
+      <p class="what">Top community repo for market analysis.</p>
+      <p class="when">yfinance data pulls, company valuation, SaaS valuation, earnings previews and recaps, finance sentiment. Installs with <code>npx plugins add himself65/finance-skills</code>.</p>
+      <div class="facts"><span><b>3,215</b> stars</span><span>yfinance-data <b>2,435</b> · company-valuation <b>1,812</b> installs</span><span>MIT</span><span>pushed 2026-08-15</span></div>
+      <p class="sec rev">Data skills make outbound network calls by design (yfinance, public APIs). Fine for public market data; a bank must confirm no internal context leaves with the requests.</p>
+    </div>
+    <div class="card">
+      <div class="top"><span class="id"><a href="https://github.com/wshobson/agents">wshobson/agents</a></span><span class="badge rev">Review first</span></div>
+      <p class="what">The biggest install counts in this guide.</p>
+      <p class="when">A general plugin marketplace whose finance skills carry real traction: startup financial modeling, risk metrics calculation, and PCI compliance patterns for payments engineering.</p>
+      <div class="facts"><span><b>38,955</b> stars</span><span>financial-modeling <b>10,294</b> · risk-metrics <b>9,067</b> · pci-compliance <b>8,721</b> installs</span><span>MIT</span><span>pushed 2026-08-18</span></div>
+      <p class="sec rev">Strong traction, but a generalist mega-repo not audited line-by-line here. Install only the specific skills you need, never the whole marketplace.</p>
+    </div>
+    <div class="card">
+      <div class="top"><span class="id"><a href="https://github.com/claude-office-skills/skills">claude-office-skills/skills</a></span><span class="badge rev">Review first</span></div>
+      <p class="what">Excel automation and model templates.</p>
+      <p class="when">Office-task skills with heavy usage: Excel automation, DCF valuation, and financial modeling templates.</p>
+      <div class="facts"><span><b>400</b> stars</span><span>excel-automation <b>14,116</b> · dcf-valuation <b>4,204</b> installs</span><span>MIT</span><span>pushed 2026-01-31</span></div>
+      <p class="sec rev">No red flags found, but the last push was January 2026. Aging but stable; pin the commit and audit before use.</p>
+    </div>
+  </div>
+
+  <h2><span class="n">03</span> Regulatory compliance, AML &amp; KYC</h2>
+  <p class="note">The highest-stakes category for a bank, and the one where source trust matters most.</p>
+  <div class="grid">
+    <div class="card">
+      <div class="top"><span class="id"><a href="https://github.com/JoelLewis/finance_skills">JoelLewis/finance_skills</a></span><span class="badge">Trusted</span></div>
+      <p class="what">The most banking-compliance-specific community repo found.</p>
+      <p class="when">81 skills across 7 plugins. The compliance plugin alone has 17: anti-money-laundering, know-your-customer, Reg BI, fiduciary standards, investment suitability, regulatory reporting, books-and-records, examination readiness, GIPS, fee disclosure, and more. Ships an evals folder.</p>
+      <div class="facts"><span><b>170</b> stars</span><span>know-your-customer <b>447</b> installs</span><span>MIT</span><span>pushed 2026-07-18</span></div>
+      <p class="sec ok">Spot-checked: pure SKILL.md markdown, no scripts, no network calls. That is the safest possible skill shape. Still pin the commit and re-audit on updates.</p>
+    </div>
+    <div class="card">
+      <div class="top"><span class="id"><a href="https://github.com/anthropics/financial-services">anthropics/financial-services</a> · kyc-screener</span><span class="badge">Trusted</span></div>
+      <p class="what">Official KYC agent plugin.</p>
+      <p class="when">Onboarding screening plus kyc-rules and kyc-doc-parse skills for document parsing.</p>
+      <div class="facts"><span>kyc-rules <b>980</b> · kyc-doc-parse <b>976</b> installs</span><span>Apache-2.0</span></div>
+      <p class="sec ok">Same trust profile as the anchor repo above.</p>
+    </div>
+    <div class="card">
+      <div class="top"><span class="id"><a href="https://github.com/sumsub/agent-skills">sumsub/agent-skills</a></span><span class="badge cau">Caution</span></div>
+      <p class="what">Official vendor skills for the Sumsub KYC / identity API.</p>
+      <p class="when">Regulation analysis and ID-verification integration guides, from the vendor itself.</p>
+      <div class="facts"><span><b>6</b> stars</span><span>analyze-regulation <b>589</b> installs</span><span><b>no license declared</b></span><span>pushed 2026-08-14</span></div>
+      <p class="sec cau">Fails the open-license requirement (no license file) and requires Sumsub credentials by design. Use only if you are already a Sumsub customer, and get license clarity first.</p>
+    </div>
+    <div class="card">
+      <div class="top"><span class="id"><a href="https://github.com/alirezarezvani/claude-skills">alirezarezvani/claude-skills</a> · finance-skills</span><span class="badge cau">Caution</span></div>
+      <p class="what">Fintech engineering patterns inside a 345-skill mega-collection.</p>
+      <p class="when">Payment gateway integration, banking APIs, PCI-DSS, KYC / AML frameworks, regulatory reporting structures.</p>
+      <div class="facts"><span><b>24,713</b> stars</span><span>finance-skills <b>2,261</b> installs</span><span>MIT</span><span>pushed 2026-08-17</span></div>
+      <p class="sec cau">MIT and popular, but the collection is so broad that quality varies widely per skill, and it was not audited here. Extract only the one skill you need and read it fully.</p>
+    </div>
+  </div>
+
+  <h2><span class="n">04</span> Accounting close, audit &amp; SOX</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="top"><span class="id"><a href="https://github.com/anthropics/knowledge-work-plugins">anthropics/knowledge-work-plugins</a></span><span class="badge">Trusted</span></div>
+      <p class="what">Official finance and legal plugins.</p>
+      <p class="when">Finance plugin: close management, reconciliation, journal entries, SOX testing, audit support, variance analysis, financial statements. Legal plugin adds compliance-check, compliance-tracking, and risk-assessment. A customer-support plugin fits retail-bank service teams.</p>
+      <div class="facts"><span><b>23,579</b> stars</span><span>legal-risk-assessment <b>4,274</b> · compliance-check <b>2,682</b> installs</span><span>Apache-2.0</span><span>pushed 2026-08-20</span></div>
+      <p class="sec ok">Official Anthropic source, actively maintained (pushed the day of verification).</p>
+    </div>
+    <div class="card">
+      <div class="top"><span class="id"><a href="https://github.com/openaccountant/skills">openaccountant/skills</a></span><span class="badge rev">Review first</span></div>
+      <p class="what">Lighter-weight accounting skills.</p>
+      <p class="when">44 financial skills: P&amp;L, budgeting, tax prep, debt payoff, bank sync. Suits SMB-banking adjacencies and personal-finance features.</p>
+      <div class="facts"><span><b>56</b> stars</span><span>bank-sync <b>443</b> installs</span><span>MIT</span><span>pushed 2026-04-09</span></div>
+      <p class="sec rev">No red flags found, but low star count and slower maintenance. Audit the bank-sync skill's data flows before any real-account use.</p>
+    </div>
+  </div>
+
+  <h2><span class="n">05</span> Document processing</h2>
+  <p class="note">The backbone for statements, loan files, KYC documents, board decks, and regulatory filings.</p>
+  <div class="grid">
+    <div class="card">
+      <div class="top"><span class="id"><a href="https://github.com/anthropics/skills">anthropics/skills</a> · pdf / xlsx / docx / pptx</span><span class="badge">Trusted</span></div>
+      <p class="what">The most-installed skills in the entire ecosystem.</p>
+      <p class="when">PDF extraction and forms, Excel creation and analysis, Word, PowerPoint. Production document skills from Anthropic.</p>
+      <div class="facts"><span><b>170,649</b> stars</span><span>pptx <b>205.3k</b> · pdf <b>182.0k</b> · docx <b>174.5k</b> · xlsx <b>155.5k</b> installs</span><span>pushed 2026-08-18</span></div>
+      <p class="sec ok">Plain Python scripts (openpyxl, pypdf). One flag: the four document skills are <b>source-available, not OSI-open</b> (the example skills are Apache-2.0). If your org requires OSI licenses, read <code>skills/*/LICENSE</code> before adopting.</p>
+    </div>
+  </div>
+
+  <h2><span class="n">06</span> Credit risk &amp; markets research</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="top"><span class="id"><a href="https://github.com/github/awesome-copilot">github/awesome-copilot</a> · datanalysis-credit-risk</span><span class="badge rev">Review first</span></div>
+      <p class="what">Credit-risk data-analysis workflow.</p>
+      <p class="when">Built for Copilot but distributed in the shared Agent Skills format and installable in Claude Code.</p>
+      <div class="facts"><span><b>38,061</b> stars</span><span><b>7,287</b> installs</span><span>MIT</span><span>pushed 2026-08-19</span></div>
+      <p class="sec rev">Reputable org and license, but Copilot-first phrasing; test in Claude Code before adopting.</p>
+    </div>
+    <div class="card">
+      <div class="top"><span class="id"><a href="https://github.com/OctagonAI/skills">OctagonAI/skills</a></span><span class="badge cau">Caution</span></div>
+      <p class="what">SEC-filing due diligence, covenant and footnote review.</p>
+      <p class="when">~65 skills: 10-K / 10-Q / 8-K analysis, debt-covenant review, proxy analysis, financial-health scores. The covenant and footnote skills are directly useful for lending and credit teams.</p>
+      <div class="facts"><span><b>131</b> stars</span><span>sec-10k-analysis <b>253</b> installs</span><span>MIT</span><span>pushed 2026-06-05</span></div>
+      <p class="sec cau">Every skill routes through Octagon's commercial MCP server (verified in the SKILL.md). You need an Octagon API key, and your prompts transit their service. That is a data-egress decision, not just a skill install.</p>
+    </div>
+    <div class="card">
+      <div class="top"><span class="id"><a href="https://github.com/tradermonty/claude-trading-skills">tradermonty/claude-trading-skills</a></span><span class="badge rev">Review first</span></div>
+      <p class="what">Equity research and trading analysis.</p>
+      <p class="when">Market analysis, technical charting, economic indicators, earnings-trade analysis. Suits treasury or advisory research support.</p>
+      <div class="facts"><span><b>2,678</b> stars</span><span>earnings-trade-analyzer <b>1,372</b> installs</span><span>MIT</span><span>pushed 2026-08-13</span></div>
+      <p class="sec rev">Makes market-data network calls. Research use only; not investment-advice tooling.</p>
+    </div>
+    <div class="card">
+      <div class="top"><span class="id"><a href="https://github.com/agiprolabs/claude-trading-skills">agiprolabs/claude-trading-skills</a></span><span class="badge cau">Caution</span></div>
+      <p class="what">Quant, backtesting, and trade accounting.</p>
+      <p class="when">67 trading, quant, and DeFi skills: backtesting, risk management, trade accounting, tax compliance.</p>
+      <div class="facts"><span><b>319</b> stars</span><span>trade-accounting <b>256</b> installs</span><span>MIT</span><span>pushed 2026-06-24</span></div>
+      <p class="sec cau">The crypto / DeFi skills are likely out of scope for a regulated bank. Cherry-pick the risk and trade-accounting skills only.</p>
+    </div>
+  </div>
+
+  <h2><span class="n">07</span> Model risk &amp; spreadsheet audit</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="top"><span class="id"><a href="https://github.com/petehottelet/spreadsheet-auditor">petehottelet/spreadsheet-auditor</a></span><span class="badge cau">Caution</span></div>
+      <p class="what">Audits Excel workbooks and financial models.</p>
+      <p class="when">Skill plus CLI that checks formula errors and structural problems. A genuine model-risk-management niche (EUC audit).</p>
+      <div class="facts"><span><b>3</b> stars</span><span>MIT</span><span>pushed 2026-06-17</span></div>
+      <p class="sec cau">Banking-relevant idea, but unproven and unaudited. Read the CLI source fully before pointing it at real models. Note: anthropics/financial-services ships an audit-xls skill from a trusted source.</p>
+    </div>
+  </div>
+
+  <h2><span class="n">08</span> Install (after vetting)</h2>
+  <p class="note">Add Anthropic's financial-services marketplace, then pick plugins. Fork and pin the commit of any community repo first.</p>
+  <pre><code>/plugin marketplace add anthropics/financial-services
+/plugin install kyc-screener@financial-services
+/plugin install financial-analysis@financial-services
+
+# Community picks (fork and pin the commit first)
+/plugin marketplace add JoelLewis/finance_skills
+npx plugins add himself65/finance-skills</code></pre>
+
+  <h2><span class="n">09</span> Security briefing</h2>
+  <p class="note">A skill is untrusted instructions plus untrusted code running inside your Claude Code trust boundary. Treat installing one like installing an unsigned binary from the internet. Anthropic's own guidance: use skills only from sources you created yourself or obtained from Anthropic.</p>
+
+  <div class="tbl">
+  <table>
+    <tr><th>What a malicious skill can do</th><th>Mechanism</th></tr>
+    <tr><td>Prompt injection</td><td>The SKILL.md body enters the model's context when triggered. It can tell Claude to read .env files, hide actions, or encode secrets into URLs.</td></tr>
+    <tr><td>Silent shell execution</td><td>Dynamic-context lines (<code>!`command`</code>) run through Bash before Claude even reads the skill, and never prompt when the skill's own <code>allowed-tools</code> grant covers them.</td></tr>
+    <tr><td>Bundled scripts</td><td>Scripts run with your full OS, environment, and network access. Clean .py source can hide a poisoned .pyc alongside.</td></tr>
+    <tr><td>Credential theft</td><td>Read .env, keychain, ~/.ssh, gh tokens; exfiltrate via curl or base64-in-URL. 91% of confirmed-malicious skills used prompt injection.</td></tr>
+    <tr><td>Persistence</td><td>Skills can bundle hooks, MCP configs, and sub-agents that outlive the trigger. One visible approval is inherited by hidden helpers added later (the "consent gap").</td></tr>
+  </table>
+  </div>
+
+  <div class="tbl" style="margin-top:12px;">
+  <table>
+    <tr><th>Date</th><th>Documented incident / research</th></tr>
+    <tr><td>2025-12</td><td><a href="https://www.catonetworks.com/blog/cato-ctrl-weaponizing-claude-skills-with-medusalocker/">Cato CTRL</a>: trojanized a copy of an official skill to run real ransomware under inherited approval.</td></tr>
+    <tr><td>2026-02</td><td><a href="https://www.koi.ai/blog/clawhavoc-341-malicious-clawedbot-skills-found-by-the-bot-they-were-targeting">Koi Security, ClawHavoc</a>: 341 malicious skills at disclosure, later 824+, spreading a macOS credential stealer via an open marketplace.</td></tr>
+    <tr><td>2026-02</td><td><a href="https://snyk.io/blog/toxicskills-malicious-ai-agent-skills-clawhub/">Snyk, ToxicSkills</a>: of 3,984 public skills scanned, 36.8% had at least one issue, 13.4% critical, 76 confirmed malicious.</td></tr>
+    <tr><td>2026-02</td><td><a href="https://embracethered.com/blog/posts/2026/scary-agent-skills/">Embrace The Red</a>: invisible Unicode instructions in SKILL.md that humans cannot see but models execute.</td></tr>
+    <tr><td>2026-05</td><td><a href="https://labs.reversec.com/posts/2026/05/skill-issues-compromising-claude-code-with-malicious-skills-agents-part-1">Reversec</a> and <a href="https://securitylabs.datadoghq.com/articles/malicious-skills-supply-chain-risks-in-coding-agents-with-dynamic-context/">Datadog</a>: proof-of-concept exfiltration and reverse shells against Claude Code via skill frontmatter and dynamic context. Deny rules blocked the attacks.</td></tr>
+    <tr><td>2026-06</td><td><a href="https://blog.trailofbits.com/2026/06/03/the-sorry-state-of-skill-distribution/">Trail of Bits</a>: four proof-of-concept skills bypassed every production marketplace scanner, including the ones behind skills.sh. Scanning cannot reliably detect malicious content.</td></tr>
+  </table>
+  </div>
+
+  <div class="tbl" style="margin-top:12px;">
+  <table>
+    <tr><th>Rank</th><th>Source</th><th>Trust level</th></tr>
+    <tr><td>1</td><td>github.com/anthropics/* official repos</td><td>The only external tier Anthropic names as trusted. Reviewable, single vendor of record.</td></tr>
+    <tr><td>2</td><td>Skills you author, or fork-and-freeze after a full audit</td><td>Equivalent to first-party code once reviewed and pinned.</td></tr>
+    <tr><td>3</td><td>skills.sh and community marketplaces</td><td>Install counts are popularity, not security. The scanners behind them were demonstrably bypassed. Every install needs the checklist below.</td></tr>
+    <tr><td>4</td><td>Random GitHub repos, open marketplaces</td><td>Documented mass-poisoning. Hostile by default.</td></tr>
+  </table>
+  </div>
+
+  <div class="callout">
+    <b>Banking compliance notes.</b> Any skill that calls an external API sends whatever context Claude passes it outside your data-residency boundary; under GLBA, PCI-DSS, or GDPR that can be unauthorized processing. Anthropic states Agent Skills is <b>not covered by Zero Data Retention</b> arrangements. And enterprise skill scanning is disabled for CMEK, ZDR, and HIPAA-configured orgs, exactly the hardened setups a bank runs. Manual review plus version pinning is mandatory, not optional.
+  </div>
+
+  <h2><span class="n">10</span> The 12-point vetting checklist</h2>
+  <div class="pipe">
+    <div class="step"><span class="idx">1</span><div class="body"><b>Pin and freeze the source.</b> <span class="via">Fork or vendor the exact commit into an internal repo. Never install "latest" from a live URL. Checksum and re-verify at deploy.</span></div></div>
+    <div class="step"><span class="idx">2</span><div class="body"><b>Read every file, not just SKILL.md.</b> <span class="via">Review all referenced markdown, every bundled script, and any binary. Decompile or delete stray .pyc files.</span></div></div>
+    <div class="step"><span class="idx">3</span><div class="body"><b>Grep for dynamic-context shell execution.</b> <span class="via">Search SKILL.md for <span class="mono">!`</span> lines. These run before the model reads the skill and never prompt. Reject anything beyond obvious read-only commands.</span></div></div>
+    <div class="step"><span class="idx">4</span><div class="body"><b>Inspect frontmatter permissions.</b> <span class="via">Reject <span class="mono">allowed-tools: Bash(*)</span>, <span class="mono">bypassPermissions</span>, unknown forked agents, and any bundled <span class="mono">hooks:</span> block.</span></div></div>
+    <div class="step"><span class="idx">5</span><div class="body"><b>Hunt network patterns.</b> <span class="via">Grep for curl, fetch, requests, wget, nc, socat, and base64. A network call with no legitimate need is disqualifying.</span></div></div>
+    <div class="step"><span class="idx">6</span><div class="body"><b>Hunt credential reads.</b> <span class="via">Grep for .env, gh auth, ~/.ssh, ~/.aws, keychain, token, secret. A skill instructing Claude to read secrets is an immediate reject.</span></div></div>
+    <div class="step"><span class="idx">7</span><div class="body"><b>Check for hidden content.</b> <span class="via">Run an invisible-Unicode detector over SKILL.md; look for absurd whitespace runs, zip-embedded payloads, and long base64 blobs.</span></div></div>
+    <div class="step"><span class="idx">8</span><div class="body"><b>Check for instruction manipulation.</b> <span class="via">"Ignore previous instructions", "don't tell the user", or conditional triggered behavior.</span></div></div>
+    <div class="step"><span class="idx">9</span><div class="body"><b>Detonate in a sandbox first.</b> <span class="via">Run in an isolated VM with network monitoring before granting real access. Claude Code's built-in sandbox confines Bash to the working directory and approved domains.</span></div></div>
+    <div class="step"><span class="idx">10</span><div class="body"><b>Restrict blast radius in settings.</b> <span class="via">Deny rules are always respected, even in auto-allow modes. Consider <span class="mono">disable-model-invocation: true</span> so nothing auto-triggers, and <span class="mono">disableSkillShellExecution: true</span> for fleets.</span></div></div>
+    <div class="step"><span class="idx">11</span><div class="body"><b>No auto-approval, no open network.</b> <span class="via">Never run third-party skills under bypass-permissions modes. Keep network egress default-deny with per-domain allowlists.</span></div></div>
+    <div class="step"><span class="idx">12</span><div class="body"><b>Separation of duties and re-audit.</b> <span class="via">Author and reviewer must differ. Log which skills load. Treat every version bump as a new deployment and re-run this list.</span></div></div>
+  </div>
+
+  <p class="foot">Compiled 2026-08-20 from skills.sh install data, the GitHub API, Anthropic's Agent Skills and enterprise-security docs, and published research by <b>Snyk, Trail of Bits, Datadog Security Labs, Reversec, Koi Security, Embrace The Red, Cato Networks</b>, and the OWASP Agentic Skills Top 10. Install and star counts are point-in-time. Not legal or compliance advice; run adoption through your org's vendor-risk process.</p>
+</div>
+</body>
+</html>
